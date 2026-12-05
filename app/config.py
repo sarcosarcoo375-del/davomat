@@ -22,6 +22,7 @@ TZ = ZoneInfo(os.getenv("TZ_NAME", "Asia/Tashkent"))
 DAILY_REPORT_TIME = os.getenv("DAILY_REPORT_TIME", "17:00")  # "" — o'chirilgan
 WORK_DAYS = {int(x) for x in os.getenv("WORK_DAYS", "1,2,3,4,5,6").split(",") if x.strip()}  # 1=Dushanba
 LOCK_MINUTES = int(os.getenv("LOCK_MINUTES", "10"))
+WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip().rstrip("/")
 COLLEGE_NAME = os.getenv("COLLEGE_NAME", "Farg'ona ilg'or kasbiy mahorat texnikumi")
 
 

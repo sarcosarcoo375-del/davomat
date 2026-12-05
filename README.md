@@ -77,3 +77,18 @@ app/handlers/common.py      /start, ro'yxatdan o'tish, yordam
 app/handlers/attendance.py  davomat olish oqimi
 app/handlers/admin.py       admin paneli
 ```
+
+
+## Mini App (+ / − bilan davomat)
+
+Bot bilan bir jarayonda kichik veb-server ishlaydi (`app/webapp.py`, sahifa: `app/web/index.html`).
+O'qituvchi guruhni tanlaydi, para tanlaydi va butun ro'yxatda ism-familiya yonidagi **+** (keldi) / **−** (kelmadi)
+ni bosadi. Saqlash botdagi bilan bir xil qoidalar bo'yicha ishlaydi (band qilish, takror saqlashdan himoya, audit).
+
+Sozlash (Railway):
+1. `davomat` servisi → Settings → Networking → **Generate Domain** (agar yo'q bo'lsa).
+2. Variables: `WEBAPP_URL=https://<domen>.up.railway.app` (oxirida `/` siz).
+3. Deploy. Botda `/app` yozing yoki chap pastdagi **📱 Davomat** tugmasini bosing.
+
+Xavfsizlik: har bir so'rovda Telegram `initData` imzosi BOT_TOKEN bilan tekshiriladi va foydalanuvchi bazada
+`active` bo'lishi shart. Mini App'da faqat yangi davomat olinadi; saqlangan davomatni o'zgartirish botda qoladi.

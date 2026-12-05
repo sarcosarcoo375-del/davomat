@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Davomat</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mute:#6b7690;--line:#e1e6ef;--acc:#3b4cca;--ok:#1f8a5b;--no:#d6423a;--okbg:#e4f4ec;--nobg:#fbe8e6;--r:14px}
+[data-theme=dark]{--bg:#0f1420;--card:#18202f;--ink:#eef1f8;--mute:#8d98b3;--line:#263044;--acc:#7b8cff;--ok:#38b87f;--no:#ef6a62;--okbg:#17302a;--nobg:#3a1f22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 14px 10px;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.top{display:flex;align-items:center;gap:10px}
+.back{width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:20px;flex:none}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:750;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin-top:2px}
+input{width:100%;margin-top:12px;padding:13px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font-size:16px;outline:none}
+input:focus{border-color:var(--acc)}
+.list{margin:4px 14px;background:var(--card);border-radius:var(--r);overflow:hidden}
+.g{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.g:last-child{border:0}.g b{flex:1;font-size:18px;font-weight:700}.g span{color:var(--mute);font-size:14px}.g i{color:var(--mute);font-style:normal}
+.paras{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}
+.paras::-webkit-scrollbar{display:none}
+.p{flex:none;min-width:58px;padding:9px 12px;border-radius:12px;background:var(--card);border:1.5px solid transparent;text-align:center;font-weight:700}
+.p small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.p.on{border-color:var(--acc);color:var(--acc)}.p.done{background:var(--okbg);color:var(--ok)}.p.done small{color:var(--ok)}
+.sum{margin:12px 14px 8px}
+.nums{display:flex;justify-content:space-between;font-size:14px;font-weight:650;margin-bottom:7px}
+.nums .a{color:var(--ok)}.nums .b{color:var(--no)}
+.bar{height:8px;border-radius:8px;background:var(--no);overflow:hidden}.bar div{height:100%;background:var(--ok);transition:width .2s}
+.tools{display:flex;gap:8px;margin:12px 14px 8px}
+.tools button{flex:1;padding:11px;border-radius:12px;background:var(--card);font-size:14px;font-weight:600;color:var(--mute)}
+.s{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);position:relative;user-select:none}
+.s:last-child{border:0}
+.s::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:transparent}
+.s.ab{background:var(--nobg)}.s.ab::before{background:var(--no)}
+.n{width:22px;color:var(--mute);font-size:13px;text-align:right;flex:none}
+.nm{flex:1;min-width:0;line-height:1.2}.nm b{display:block;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis}.nm span{color:var(--mute);font-size:14px}
+.sg{display:flex;flex:none;border-radius:12px;background:var(--bg);padding:3px}
+.sg div{width:46px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--mute);transition:background .15s,color .15s}
+.s:not(.ab) .sg div:first-child{background:var(--ok);color:#fff}.s.ab .sg div:last-child{background:var(--no);color:#fff}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 28%)}
+.save{width:100%;padding:16px;border-radius:var(--r);background:var(--acc);color:#fff;font-size:17px;font-weight:700}.save:disabled{opacity:.55}
+.msg{padding:36px 20px;text-align:center;color:var(--mute)}
+.done-card{margin:12px 14px;padding:16px;border-radius:var(--r);background:var(--card)}
+.done-card h3{margin:0 0 4px;font-size:17px}.done-card p{margin:0;color:var(--mute);font-size:14px}
+.done-card ol{margin:12px 0 0;padding-left:22px}.done-card li{padding:6px 0;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header id="hd"></header><main id="mn"></main><div class="foot" id="ft" hidden></div>
+<script>
+const tg=Telegram.WebApp;tg.ready();tg.expand();
+document.documentElement.dataset.theme=tg.colorScheme==='dark'?'dark':'light';
+const $=s=>document.querySelector(s),mn=$('#mn'),hd=$('#hd'),ft=$('#ft');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9а-яё]/gi,'');
+const today=()=>new Date().toLocaleDateString('uz-UZ',{day:'numeric',month:'long',weekday:'long'});
+const split=n=>{const w=n.trim().split(/\s+/);return [w[0],w.slice(1).join(' ')]};
+async function api(p,b={}){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...b,initData:tg.initData})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Xatolik ('+r.status+')');return j}
+let G=[],PC=6,grp=null,para=1,S=[],T={},A=new Set(),busy=false;
+
+async function home(){
+ ft.hidden=true;hd.innerHTML=`<h1>Guruhlar</h1><div class="sub">${today()}</div><input id="q" placeholder="Guruhni qidiring, masalan 7-25" autocomplete="off">`;
+ mn.innerHTML='<div class="msg">Yuklanmoqda…</div>';
+ try{const j=await api('groups');G=j.groups;PC=j.para_count}catch(e){mn.innerHTML='<div class="msg">'+esc(e.message)+'</div>';return}
+ const draw=()=>{const q=norm($('#q').value),L=G.filter(g=>!q||norm(g.name).includes(q));
+  mn.innerHTML=L.length?'<div class="list">'+L.map(g=>`<button class="g" data-id="${g.id}"><b>${esc(g.name)}</b><span>${g.n} o'quvchi</span><i>›</i></button>`).join('')+'</div>':'<div class="msg">Bunday guruh topilmadi.<br>Nomini boshqacha yozib ko\'ring.</div>'};
+ $('#q').oninput=draw;draw();
+ mn.onclick=e=>{const r=e.target.closest('.g');if(r)open(G.find(g=>g.id==r.dataset.id))}}
+
+async function open(g){
+ grp=g;mn.innerHTML='<div class="msg">Yuklanmoqda…</div>';
+ try{const j=await api('group',{gid:g.id});S=j.students;T=j.taken}catch(e){tg.showAlert(e.message);return home()}
+ A=new Set();para=1;for(let p=1;p<=PC;p++){if(!T[p]){para=p;break}}
+ view()}
+
+function view(){
+ const done=T[para],n=S.length;
+ hd.innerHTML=`<div class="top"><button class="back" onclick="home()">‹</button><div><h1>${esc(grp.name)}</h1><div class="sub">${today()} · ${n} o'quvchi</div></div></div>`;
+ let h='<div class="paras">'+Array.from({length:PC},(_,i)=>i+1).map(p=>`<button class="p ${p==para?'on':''} ${T[p]?'done':''}" onclick="sel(${p})">${p}<small>${T[p]?'olingan':'para'}</small></button>`).join('')+'</div>';
+ if(!n)h+='<div class="msg">Bu guruhda faol o\'quvchi yo\'q.<br>Ro\'yxatni admin yuklashi kerak.</div>';
+ else if(done){const ab=done.absent.length;
+  h+=`<div class="done-card"><h3>${para}-para davomati olingan</h3><p>${esc(done.teacher)} · keldi ${n-ab}, kelmadi ${ab}</p>${ab?'<ol>'+done.absent.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':''}<p style="margin-top:12px">O'zgartirish uchun botdagi «Tahrirlash» dan foydalaning.</p></div>`}
+ else{h+=`<div class="sum"><div class="nums"><span class="a" id="ca"></span><span class="b" id="cb"></span></div><div class="bar"><div id="bp"></div></div></div>
+  <div class="tools"><button onclick="setAll(0)">Hammasi keldi</button><button onclick="setAll(1)">Hammasi kelmadi</button></div>
+  <div class="list">`+S.map((s,i)=>{const [f,r]=split(s.name);return `<div class="s ${A.has(s.id)?'ab':''}" data-id="${s.id}"><span class="n">${i+1}</span><div class="nm"><b>${esc(f)}</b><span>${esc(r)}</span></div><div class="sg"><div>+</div><div>−</div></div></div>`}).join('')+'</div>'}
+ mn.innerHTML=h;
+ mn.onclick=e=>{const r=e.target.closest('.s');if(!r)return;const id=+r.dataset.id;A.has(id)?A.delete(id):A.add(id);
+  tg.HapticFeedback&&tg.HapticFeedback.selectionChanged();r.classList.toggle('ab',A.has(id));cnt()};
+ if(n&&!done){ft.hidden=false;ft.innerHTML='<button class="save" id="sv"></button>';$('#sv').onclick=save;cnt()}else ft.hidden=true}
+function cnt(){const n=S.length,a=A.size;$('#ca').textContent=`${n-a} keldi`;$('#cb').textContent=`${a} kelmadi`;$('#bp').style.width=(n?(n-a)/n*100:0)+'%';
+ $('#sv').textContent=`${para}-parani saqlash`}
+function sel(p){para=p;A=new Set();view()}
+function setAll(v){A=v?new Set(S.map(s=>s.id)):new Set();view()}
+async function save(){
+ if(busy)return;busy=true;$('#sv').disabled=true;
+ try{await api('save',{gid:grp.id,para,absent:[...A]});tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success');
+  tg.showAlert(`${para}-para saqlandi. Kelmadi: ${A.size}`);await open(grp)}
+ catch(e){tg.showAlert(e.message);const b=$('#sv');if(b)b.disabled=false}
+ busy=false}
+home();
+</script></body></html>

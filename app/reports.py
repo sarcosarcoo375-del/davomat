@@ -47,6 +47,24 @@ def _work_days(d1: date, d2: date):
         d += timedelta(days=1)
 
 
+def _fmt_marks(marks):
+    """[(sana, para), ...] -> '05.12.2026 — 1, 2-para; 06.12.2026 — 3-para'."""
+    by = {}
+    for d, p in sorted(marks):
+        by.setdefault(d, []).append(p)
+    return "; ".join(f"{fmt_d(d)} — {', '.join(map(str, ps))}-para" for d, ps in by.items())
+
+
+def _absent_by_group(absent, groups):
+    """Kelmaganlarni guruh -> o'quvchi bo'yicha guruhlaydi (guruhlar tartibi saqlanadi)."""
+    order = {g["name"]: i for i, g in enumerate(groups)}
+    data = {}
+    for r in absent:
+        data.setdefault(r["group_name"], {}).setdefault(r["full_name"], []).append((r["att_date"], r["para"]))
+    names = sorted(data, key=lambda n: (order.get(n, len(order)), n))
+    return [(n, sorted(data[n].items(), key=lambda kv: kv[0].lower())) for n in names]
+
+
 async def build_report(db, d1: date, d2: date) -> bytes:
     att = await db.report_attendance(d1, d2)
     absent = await db.report_absent(d1, d2)
@@ -78,6 +96,24 @@ async def build_report(db, d1: date, d2: date) -> bytes:
     ws["A2"].font = Font(bold=True)
     ws.column_dimensions["A"].width = 46
     ws.column_dimensions["B"].width = 28
+    ws.column_dimensions["C"].width = 70
+
+    # Kelmagan o'quvchilar — guruh bo'yicha, ism-familiya bilan
+    ws.append([])
+    ws.append([])
+    ws.append(["Kelmagan o'quvchilar (guruh bo'yicha)"])
+    ws.cell(row=ws.max_row, column=1).font = Font(bold=True, size=12)
+    by_group = _absent_by_group(absent, groups)
+    if not by_group:
+        ws.append(["Bu davrda kelmagan o'quvchi yo'q"])
+    for gname, studs in by_group:
+        ws.append([f"{gname} — {len(studs)} ta o'quvchi"])
+        for c in ws[ws.max_row][:3]:
+            c.font = Font(bold=True)
+            c.fill = HDR_FILL
+        for i, (name, marks) in enumerate(studs, 1):
+            ws.append([f"   {i}. {name}", f"{len(marks)} para", _fmt_marks(marks)])
+            ws.cell(row=ws.max_row, column=3).alignment = Alignment(wrap_text=True, vertical="top")
 
     _sheet(wb, "Davomatlar",
            ["Sana", "Guruh", "Para", "O'qituvchi", "Jami", "Keldi", "Kelmadi", "Foiz", "Saqlangan",
@@ -85,8 +121,8 @@ async def build_report(db, d1: date, d2: date) -> bytes:
            [(a["att_date"], a["group_name"], a["para"], a["teacher_name"], a["total"], a["present_count"],
              a["absent_count"], round(a["present_count"] / a["total"] * 100, 1) if a["total"] else None,
              _local(a["created_at"]), a["updated_by_name"], _local(a["updated_at"]), a["version"]) for a in att])
-    _sheet(wb, "Kelmaganlar", ["Sana", "Guruh", "Para", "O'quvchi", "Davomatni olgan"],
-           [(r["att_date"], r["group_name"], r["para"], r["full_name"], r["teacher_name"]) for r in absent])
+    _sheet(wb, "Kelmaganlar", ["Sana", "Guruh", "O'quvchi (ism-familiya)", "Para", "Davomatni olgan"],
+           [(r["att_date"], r["group_name"], r["full_name"], r["para"], r["teacher_name"]) for r in absent])
     _sheet(wb, "O'qituvchilar", ["F.I.Sh.", "Holat", "Davomatlar soni", "Guruhlar soni", "Faol kunlar", "Oxirgi davomat"],
            [(t["full_name"], t["status"], t["cnt"], t["groups"], t["days"], _local(t["last_att"])) for t in teachers])
     ws_m = _sheet(wb, "Olinmagan kunlar", ["Sana", "Guruh"], missing)
